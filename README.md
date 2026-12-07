@@ -4,13 +4,13 @@
 ![Spiget Downloads](https://img.shields.io/spiget/downloads/118284?logo=spigotmc&label=Spigot%20downloads&color=f0972e&cacheSeconds=https%3A%2F%2Fwww.spigotmc.org%2Fresources%2Fplaytimemanager.118284%2F&link=https%3A%2F%2Fwww.spigotmc.org%2Fresources%2Fplaytimemanager.118284%2F)
 
 
-![alt text](https://i.imgur.com/cMGDraE.png "PlayTime Logo")
+![alt text](https://raw.githubusercontent.com/TheGaBr0/PlayTimeManager/main/docs/images/logo.png "PlayTime Logo")
 <div align="center">
   <a href="https://discord.gg/yRHpgsjtRK">
-    <img src="https://i.imgur.com/Vd5Rfxy.png" alt="Discord">
+    <img src="https://raw.githubusercontent.com/TheGaBr0/PlayTimeManager/main/docs/images/button-discord.png" alt="Discord">
   </a>
   <a href="https://github.com/TheGaBr0/PlayTimeManager/wiki">
-    <img src="https://i.imgur.com/PU7u3HM.png" alt="Wiki">
+    <img src="https://raw.githubusercontent.com/TheGaBr0/PlayTimeManager/main/docs/images/button-wiki.png" alt="Wiki">
   </a>
 </div>
 
@@ -21,15 +21,25 @@ I thought this could be useful to other server administrators as well, so I deci
 
 ---
 
-![alt text](https://i.imgur.com/bt8Eojj.png "Landing page")
+![alt text](https://raw.githubusercontent.com/TheGaBr0/PlayTimeManager/main/docs/images/landing-page.png "Landing page")
 
 ## Examples of usage
 
 <div align="center">
-  <img src="https://i.imgur.com/0zAmQde.gif" alt="Formatted Playtime Example" width="45%">
-  <img src="https://i.imgur.com/saWMotz.gif" alt="Playtime Stats Example" width="45%">
+  <img src="https://raw.githubusercontent.com/TheGaBr0/PlayTimeManager/main/docs/images/formatted-playtime.gif" alt="Formatted Playtime Example" width="45%">
+  <img src="https://raw.githubusercontent.com/TheGaBr0/PlayTimeManager/main/docs/images/playtime-stats.gif" alt="Playtime Stats Example" width="45%">
 </div>
 
+
+
+## Web dashboard gallery
+
+<div align="center">
+  <p><b>Server overview and charts</b></p>
+  <img src="https://raw.githubusercontent.com/TheGaBr0/PlayTimeManager/main/docs/images/dashboard-overview.gif" alt="Web dashboard overview and charts" width="90%">
+  <p><b>Goals and rewards</b></p>
+  <img src="https://raw.githubusercontent.com/TheGaBr0/PlayTimeManager/main/docs/images/dashboard-goals-rewards.gif" alt="Web dashboard goals and rewards" width="90%">
+</div>
 
 
 ## Commands, permissions, placeholders and tutorials

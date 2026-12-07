@@ -6,7 +6,7 @@
 
     <groupId>me.theGabro</groupId>
     <artifactId>PlayTimeManager</artifactId>
-    <version>4.0.0-dev</version>
+    <version>4.0.0</version>
     <packaging>jar</packaging>
 
     <properties>
@@ -226,7 +226,7 @@
         <dependency>
             <groupId>org.purpurmc.purpur</groupId>
             <artifactId>purpur-api</artifactId>
-            <version>26.2.build.2633-stable</version>
+            <version>26.3.build.2661-stable</version>
             <scope>provided</scope>
         </dependency>
 
@@ -354,8 +354,8 @@
         </dependency>
         <dependency>
             <groupId>org.mockbukkit.mockbukkit</groupId>
-            <artifactId>mockbukkit-v26.2</artifactId>
-            <version>4.117.0</version>
+            <artifactId>mockbukkit-v26.3</artifactId>
+            <version>4.132.0</version>
             <scope>test</scope>
         </dependency>
         <!-- Real MariaDB/PostgreSQL servers for the database tests (skipped when Docker is not available) -->

@@ -1,2 +1,7 @@
 * text eol=lf
 *.jar binary
+*.png binary
+*.gif binary
+*.jpg binary
+*.jpeg binary
+*.webp binary

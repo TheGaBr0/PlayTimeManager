@@ -1,7 +1,9 @@
 package me.thegabro.playtimemanager.Database.Migration;
 
 import me.thegabro.playtimemanager.Configuration;
+import me.thegabro.playtimemanager.Database.Database;
 import me.thegabro.playtimemanager.Database.DatabaseBackupUtility;
+import me.thegabro.playtimemanager.Database.JournalTables;
 import me.thegabro.playtimemanager.PlayTimeManager;
 
 import java.io.File;
@@ -44,6 +46,14 @@ public class DatabaseMigration {
 
         String currentDbType = config.getString("database-type", "sqlite");
 
+        // The migration empties the target before copying into it: with the database already in use as
+        // the target that would erase everything (the command refuses it, a hand-edited config would not)
+        if (normalizeDatabaseType(currentDbType).equals(normalizeDatabaseType(migratingTo))) {
+            logger.warning("migrating-to (" + migratingTo + ") is the database already in use: nothing to migrate");
+            config.set("migrating-to", "none");
+            return true;
+        }
+
         logger.info("▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬");
         logger.info("MIGRATION IN PROGRESS");
         logger.info("Source: " + currentDbType.toUpperCase());
@@ -77,6 +87,16 @@ public class DatabaseMigration {
 
         logger.info("▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬");
         return success;
+    }
+
+    /** mysql and mariadb are the same server for the plugin, and so are postgresql and postgres. */
+    private static String normalizeDatabaseType(String type) {
+        String lower = type == null ? "" : type.trim().toLowerCase();
+        return switch (lower) {
+            case "mariadb" -> "mysql";
+            case "postgres" -> "postgresql";
+            default -> lower;
+        };
     }
 
     private boolean executeMigration(String sourceType, String targetType) {
@@ -187,7 +207,9 @@ public class DatabaseMigration {
         boolean useSSL = config.getBoolean("mysql.use-ssl", false);
         String properties = config.getString("mysql.connection-properties", "");
 
-        String url = String.format("jdbc:mysql://%s:%d/%s?useSSL=%b&allowPublicKeyRetrieval=true",
+        // serverTimezone=UTC like MySQLDatabase: the dates must be written the way the plugin reads them,
+        // otherwise they all shift by the offset of the time zone of the machine the server runs on
+        String url = String.format("jdbc:mysql://%s:%d/%s?useSSL=%b&allowPublicKeyRetrieval=true&serverTimezone=UTC",
                 host, port, database, useSSL);
 
         if (properties != null && !properties.isEmpty()) {
@@ -328,11 +350,13 @@ public class DatabaseMigration {
         }
 
         List<Integer> targetColumnTypes = new ArrayList<>();
+        List<Boolean> targetColumnNullable = new ArrayList<>();
         try (Statement stmt = targetConnection.createStatement();
              ResultSet rs2 = stmt.executeQuery("SELECT * FROM " + tableName + " LIMIT 0")) {
             ResultSetMetaData targetMeta = rs2.getMetaData();
             for (int i = 1; i <= columnCount; i++) {
                 targetColumnTypes.add(targetMeta.getColumnType(i));
+                targetColumnNullable.add(targetMeta.isNullable(i) != ResultSetMetaData.columnNoNulls);
             }
         }
 
@@ -369,7 +393,10 @@ public class DatabaseMigration {
                                 columnName.equals("created_at") ||
                                 columnName.equals("updated_at");
 
-                        if (isDateTimeColumn) {
+                        if (isDateTimeColumn && value == null && targetColumnNullable.get(i)) {
+                            // e.g. completed_goals.received_at of a goal not received yet: it must stay empty
+                            pstmt.setNull(i + 1, targetType);
+                        } else if (isDateTimeColumn) {
                             Timestamp ts = null;
 
                             if (value != null) {
@@ -381,7 +408,9 @@ public class DatabaseMigration {
                                     } else if (value instanceof java.util.Date dateValue) {
                                         ts = new Timestamp(dateValue.getTime());
                                     } else if (value instanceof java.time.LocalDateTime ldtValue) {
-                                        ts = Timestamp.valueOf(ldtValue);
+                                        // MySQL DATETIME: the connection is in UTC (see createMySQLConnection),
+                                        // so the wall clock read is UTC and not the time zone of this machine
+                                        ts = Timestamp.from(ldtValue.atZone(ZoneId.of("UTC")).toInstant());
                                     } else if (value instanceof java.time.Instant instantValue) {
                                         ts = Timestamp.from(instantValue);
                                     } else {
@@ -393,7 +422,7 @@ public class DatabaseMigration {
                                     ts = new Timestamp(System.currentTimeMillis());
                                 }
                             } else {
-                                // value is null but attribute is not null → use current time
+                                // value is null but the target column does not accept NULL → use current time
                                 ts = new Timestamp(System.currentTimeMillis());
                             }
 
@@ -467,6 +496,7 @@ public class DatabaseMigration {
         tables.add("completed_goals");
         tables.add("received_rewards");
         tables.add("rewards_to_be_claimed");
+        tables.addAll(JournalTables.NAMES);
         return tables;
     }
 
@@ -628,6 +658,12 @@ public class DatabaseMigration {
                 );
                 break;
         }
+
+        statements.addAll(JournalTables.createStatements(switch (dbType.toLowerCase()) {
+            case "mysql", "mariadb" -> Database.DBTYPES.MYSQL;
+            case "postgresql" -> Database.DBTYPES.POSTGRESQL;
+            default -> Database.DBTYPES.SQLITE;
+        }));
 
         return statements;
     }

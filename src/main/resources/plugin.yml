@@ -3,7 +3,7 @@ version: '${project.version}'
 main: me.thegabro.playtimemanager.PlayTimeManager
 api-version: '1.19'
 author: TheGabro
-description: A playtime tracker with customization options and automated rewards for efficient monitoring
+description: The all-in-one playtime plugin for Paper and Purpur servers.
 softdepend: [PlaceholderAPI, LuckPerms, Essentials, AntiAFKPlus, JetsAntiAFKPro, AFKPlus]
 
 commands:
@@ -56,10 +56,21 @@ commands:
     permission: playtime.stats
     permission-message: You don't have the permission to execute this command!
     aliases: [ptstats]
+  playtimejournal:
+    description: Command to see how long a player was online/AFK and what they did in a period
+    usage: /playtimejournal <player> <from> [HH:mm] <to> [HH:mm] [pN]
+    permission: playtime.journal
+    permission-message: You don't have the permission to execute this command!
+    aliases: [ptjournal]
   claimrewards:
     description: Command to claim join streak rewards
     permission: playtime.joinstreak.claim
     permission-message: You don't have the permission to execute this command!
+  playtimeweb:
+    description: Command to approve and manage web dashboard logins
+    permission: playtime.web
+    permission-message: You don't have the permission to execute this command!
+    aliases: [ptweb]
   playtimemigration:
     description:  Command to migrate the database
     aliases: [ptmigration]
@@ -76,6 +87,8 @@ permissions:
       playtime.others.stats: true
       playtime.others.stats.staff: true
       playtime.stats: true
+      playtime.journal: true
+      playtime.web: true
       playtime.average: true
       playtime.percentage: true
       playtime.top: true
@@ -101,6 +114,10 @@ permissions:
   playtime.others.stats:
     default: false
   playtime.others.stats.staff:
+    default: false
+  playtime.journal:
+    default: false
+  playtime.web:
     default: false
   playtime.average:
     default: false

@@ -6,6 +6,8 @@ import me.thegabro.playtimemanager.Customizations.CommandsConfiguration;
 import me.thegabro.playtimemanager.Customizations.GUIsConfiguration;
 import me.thegabro.playtimemanager.Customizations.PlaytimeFormats.PlaytimeFormatsConfiguration;
 import me.thegabro.playtimemanager.Database.DatabaseHandler;
+import me.thegabro.playtimemanager.Web.WebServer;
+import me.thegabro.playtimemanager.Commands.PlaytimeWeb;
 import me.thegabro.playtimemanager.Database.LogFilter;
 import me.thegabro.playtimemanager.Database.Migration.DatabaseMigration;
 import me.thegabro.playtimemanager.Events.ChatEventManager;
@@ -23,6 +25,7 @@ import me.thegabro.playtimemanager.GUIs.JoinStreak.JoinStreakRewardPrizesGui;
 import me.thegabro.playtimemanager.GUIs.JoinStreak.JoinStreakRewardSettingsGui;
 import me.thegabro.playtimemanager.GUIs.Misc.ConfirmationGui;
 import me.thegabro.playtimemanager.Goals.GoalsManager;
+import me.thegabro.playtimemanager.Journal.JournalManager;
 import me.thegabro.playtimemanager.JoinStreaks.ManagingClasses.JoinStreaksManager;
 import me.thegabro.playtimemanager.JoinStreaks.ManagingClasses.RewardRegistry;
 import me.thegabro.playtimemanager.Updates.UpdateManager;
@@ -47,6 +50,7 @@ public class PlayTimeManager extends JavaPlugin {
     private static PlayTimeManager instance;
     private Configuration config;
     private DatabaseHandler databaseHandler;
+    private WebServer webServer;
     private boolean permissionsManagerConfigured;
     private boolean placeholdersapiConfigured;
     private OnlineUsersManager onlineUsersManager;
@@ -54,14 +58,15 @@ public class PlayTimeManager extends JavaPlugin {
     private JoinStreaksManager joinStreaksManager;
     private SessionManager sessionManager;
     private String configuredPlugin;
-    private final String CURRENT_CONFIG_VERSION = "4.5";
+    private final String CURRENT_CONFIG_VERSION = "4.6";
     private final boolean CACHE_DEBUG = false;
 
     @Override
     public void onEnable() {
 
         int BSTATS_PLUGIN_ID = 24739;
-        Metrics metrics = new Metrics(this, BSTATS_PLUGIN_ID);
+        // bStats refuses to run unrelocated, which is the case when the tests load the plugin unshaded
+        Metrics metrics = Boolean.getBoolean("ptm.disableMetrics") ? null : new Metrics(this, BSTATS_PLUGIN_ID);
 
         if (!getDataFolder().exists()) {
             getDataFolder().mkdirs();
@@ -182,6 +187,9 @@ public class PlayTimeManager extends JavaPlugin {
         });
         Objects.requireNonNull(getCommand("playtimestats")).setExecutor(new PlayTimeStats() {
         });
+        Objects.requireNonNull(getCommand("playtimejournal")).setExecutor(new PlaytimeJournal());
+        Objects.requireNonNull(getCommand("playtimeweb")).setExecutor(new PlaytimeWeb());
+        Objects.requireNonNull(getCommand("playtimeweb")).setTabCompleter(new PlaytimeWeb());
         Objects.requireNonNull(getCommand("playtimemigration")).setExecutor(new PlayTimeMigration() {
         });
         onlineUsersManager.initialize();
@@ -189,14 +197,26 @@ public class PlayTimeManager extends JavaPlugin {
 
         sessionManager = new SessionManager();
 
-        metrics.addCustomChart(new SimplePie("database_type_pie_chart", () -> {
-            String dbType = config.getString("database-type", "sqlite").toLowerCase();
+        if (metrics != null) {
+            metrics.addCustomChart(new SimplePie("database_type_pie_chart", () -> {
+                String dbType = config.getString("database-type", "sqlite").toLowerCase();
 
-            return switch (dbType) {
-                case "mysql", "mariadb", "postgresql", "sqlite" -> dbType;
-                default -> "sqlite";
-            };
-        }));
+                return switch (dbType) {
+                    case "mysql", "mariadb", "postgresql", "sqlite" -> dbType;
+                    default -> "sqlite";
+                };
+            }));
+        }
+
+        if (config.getBoolean("web.enabled", false)) {
+            try {
+                webServer = new WebServer(this);
+                webServer.start();
+            } catch (Exception e) {
+                webServer = null;
+                getLogger().log(java.util.logging.Level.SEVERE, "Could not start the web dashboard", e);
+            }
+        }
 
         Utils.consoleLog("has been enabled!");
     }
@@ -207,6 +227,11 @@ public class PlayTimeManager extends JavaPlugin {
         Utils.consoleLog("Saving player data...");
 
         Bukkit.getScheduler().cancelTasks(this);
+
+        if (webServer != null) {
+            webServer.stop();
+            webServer = null;
+        }
 
         if (onlineUsersManager != null) {
             // Persist each online user
@@ -222,6 +247,9 @@ public class PlayTimeManager extends JavaPlugin {
 
             onlineUsersManager.stopSchedules();
         }
+
+        // After the users loop: closes the sessions still open and waits for the writes
+        JournalManager.getInstance().shutdown();
 
 
         if (joinStreaksManager != null) {
@@ -241,6 +269,10 @@ public class PlayTimeManager extends JavaPlugin {
 
     public static PlayTimeManager getInstance() {
         return instance;
+    }
+
+    public WebServer getWebServer() {
+        return webServer;
     }
 
     public Configuration getConfiguration() {

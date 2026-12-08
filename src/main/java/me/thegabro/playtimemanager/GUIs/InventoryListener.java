@@ -88,6 +88,9 @@ public class InventoryListener implements Listener {
         if (holder instanceof CustomGUI && e.getWhoClicked() instanceof Player player) {
             e.setCancelled(true);
 
+            // Only the GUI's own slots are GUI actions: items in the player's inventory are not ours to trust
+            if (e.getRawSlot() < 0 || e.getRawSlot() >= e.getInventory().getSize()) return;
+
             CustomGUI gui = activeGuis.get(player.getUniqueId());
             if (gui != null && gui == holder) {
                 gui.onGUIClick(player, e.getRawSlot(), e.getCurrentItem(), e.getAction(), e);

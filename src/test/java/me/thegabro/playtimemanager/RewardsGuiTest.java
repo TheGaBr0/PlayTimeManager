@@ -4,12 +4,15 @@ import me.thegabro.playtimemanager.Database.DatabaseHandler;
 import me.thegabro.playtimemanager.JoinStreaks.ManagingClasses.JoinStreaksManager;
 import me.thegabro.playtimemanager.JoinStreaks.ManagingClasses.RewardRegistry;
 import me.thegabro.playtimemanager.JoinStreaks.Models.JoinStreakReward;
+import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
+import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
@@ -168,6 +171,61 @@ class RewardsGuiTest extends PluginTestBase {
         assertFalse(EXECUTED.contains("stolen RewardOwner"), "the owner's reward was not given away");
         assertEquals(1, DatabaseHandler.getInstance().getStreakDAO()
                 .getRewardsToBeClaimed(owner.getUniqueId().toString()).size(), "still waiting for the owner");
+    }
+
+    /** An item carrying the same data the GUI stamps on a claimable reward, as a creative client could make. */
+    private ItemStack forgedClaimable(JoinStreakReward reward, int requiredJoins) {
+        ItemStack item = new ItemStack(Material.PAPER);
+        ItemMeta meta = item.getItemMeta();
+        var pdc = meta.getPersistentDataContainer();
+        pdc.set(new NamespacedKey(plugin, "reward_type"), PersistentDataType.STRING, "CLAIMABLE");
+        pdc.set(new NamespacedKey(plugin, "reward_id"), PersistentDataType.STRING, reward.getId() + "." + requiredJoins);
+        item.setItemMeta(meta);
+        return item;
+    }
+
+    @Test
+    void aForgedRewardItemInThePlayersOwnInventoryClaimsNothing() throws Exception {
+        reward(1, "waiting");
+        JoinStreakReward locked = reward(50, "forged");
+        PlayerMock player = joinWithoutAutoClaim("Forger");
+
+        Inventory gui = openRewardsGui(player);
+        player.getInventory().setItem(0, forgedClaimable(locked, 50));
+        var view = player.getOpenInventory();
+        int ownSlotZero = -1; // raw slot of the player's slot 0, somewhere below the GUI
+        for (int raw = gui.getSize(); raw < view.countSlots(); raw++) {
+            if ("CLAIMABLE".equals(rewardType(view.getItem(raw)))) { ownSlotZero = raw; break; }
+        }
+        assertTrue(ownSlotZero >= gui.getSize(), "setup: forged item in the player's own inventory");
+
+        for (int i = 0; i < 3; i++) {
+            player.simulateInventoryClick(player.getOpenInventory(), ClickType.LEFT, ownSlotZero);
+        }
+        settle();
+
+        assertEquals(0, given("forged"), "a click in the player's own inventory is not a GUI action");
+        assertEquals(0, given("waiting"), "nor does it claim what was legitimately waiting");
+        assertTrue(DatabaseHandler.getInstance().getStreakDAO()
+                .getReceivedRewards(player.getUniqueId().toString()).isEmpty(), "nothing recorded as received");
+    }
+
+    @Test
+    void aRewardThatIsNotWaitingCannotBeClaimedFromTheGui() throws Exception {
+        reward(1, "waiting");
+        JoinStreakReward locked = reward(50, "notyet");
+        PlayerMock player = joinWithoutAutoClaim("Stale");
+
+        Inventory gui = openRewardsGui(player);
+        int slot = slotsOfType(gui, "CLAIMABLE").get(0);
+        gui.setItem(slot, forgedClaimable(locked, 50)); // a stale or tampered GUI item
+
+        player.simulateInventoryClick(slot);
+        settle();
+
+        assertEquals(0, given("notyet"), "only rewards waiting for the player can be claimed");
+        assertTrue(DatabaseHandler.getInstance().getStreakDAO()
+                .getReceivedRewards(player.getUniqueId().toString()).isEmpty());
     }
 
     @Test

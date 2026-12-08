@@ -581,6 +581,18 @@ public class RewardsInfoGui extends BaseCustomGUI {
 
             if (!(subject instanceof OnlineUser onlineUser)) return;
 
+            // The item only names a reward: grant it only if it is really waiting for this player
+            boolean waiting = onlineUser.getRewardsToBeClaimed().stream().anyMatch(r ->
+                    r.mainInstanceID() == rewardId && r.requiredJoins() == specificJoinCount);
+            if (!waiting) {
+                plugin.getLogger().warning("Player " + sender.getName() + " tried to claim reward " + instance
+                        + " that is not waiting to be claimed");
+                sender.sendMessage(Utils.parseColors(Utils.withPrefix(config.getString("rewards-gui.messages.not-available"))));
+                playSound(config.getString("rewards-gui.sounds.claim-error"), sender);
+                loadRewards(); applyFilters(); initializeItems();
+                return;
+            }
+
             try {
                 rewardExecutor.processCompletedReward(onlineUser,
                         rewardRegistry.getSubInstance(rewardId, specificJoinCount));

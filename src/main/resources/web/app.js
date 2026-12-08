@@ -165,7 +165,7 @@ async function boot() {
 }
 function route() {
   const v = location.hash.slice(1);
-  const cur = views[v] ? v : 'overview';
+  const cur = Object.hasOwn(views, v) ? v : 'overview';
   document.querySelectorAll('nav .tab').forEach(a => a.classList.toggle('on', a.dataset.v === cur));
   clear(main);
   const wait = loading();

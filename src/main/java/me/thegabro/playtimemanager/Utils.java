@@ -6,6 +6,7 @@ import me.thegabro.playtimemanager.Customizations.PlaytimeFormats.PlaytimeFormat
 import me.thegabro.playtimemanager.Customizations.PlaytimeFormats.PlaytimeFormatsConfiguration;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.OfflinePlayer;
@@ -131,13 +132,13 @@ public class Utils {
     }
 
     /**
-     * Removes all color codes from a text string
+     * Removes all formatting that {@link #parseColors(String)} understands from a text string
      *
-     * @param text The text containing § color codes
-     * @return The text with all color codes removed
+     * @param text The text containing legacy color codes, hex colors or MiniMessage tags
+     * @return The plain text
      */
     public static String stripColor(String text) {
-        return text.replaceAll("§[0-9a-fk-or]", "");
+        return PlainTextComponentSerializer.plainText().serialize(parseColors(text));
     }
 
     /**

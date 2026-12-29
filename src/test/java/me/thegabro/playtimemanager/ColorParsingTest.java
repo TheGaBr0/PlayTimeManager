@@ -33,4 +33,11 @@ class ColorParsingTest {
     void aColorCodeDoesNotCloseMiniMessageTags() {
         assertParsesAs("<bold>A <hover:show_text:'tip'>B <!bold><gray>C</hover> D", "&lA <hover:show_text:'tip'>B &7C</hover> D");
     }
+
+    @Test
+    void stripColorRemovesEverySupportedFormat() {
+        assertEquals("Daily reward for %PLAYER_NAME%", Utils.stripColor(
+                "&6&LDaily §ereward &#FF8000for <gradient:red:blue>%PLAYER_NAME%</gradient>"));
+        assertEquals("Tom & Jerry <3", Utils.stripColor("Tom & Jerry <3"));
+    }
 }

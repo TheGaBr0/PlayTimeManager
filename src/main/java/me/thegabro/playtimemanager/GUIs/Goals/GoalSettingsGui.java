@@ -8,7 +8,6 @@ import me.thegabro.playtimemanager.PlayTimeManager;
 import me.thegabro.playtimemanager.Users.DBUsersManager;
 import me.thegabro.playtimemanager.Utils;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.event.HoverEvent;
 import net.kyori.adventure.text.format.TextDecoration;
@@ -70,7 +69,7 @@ public class GoalSettingsGui implements ProtectedGUI, Listener {
         for (int i = 0; i < GUI_SIZE; i++) {
             inventory.setItem(i, createGuiItem(
                     Material.BLACK_STAINED_GLASS_PANE,
-                    Component.text("§f[§6P.T.M.§f]§7")
+                    Utils.parseColors("&f[&6P.T.M.&f]&7")
             ));
         }
     }
@@ -80,143 +79,143 @@ public class GoalSettingsGui implements ProtectedGUI, Listener {
     private void initializeButtons() {
 
         // Permissions button
-        List<TextComponent> lore = new ArrayList<>();
-        lore.add(Component.text("§7Currently §e" + goal.getRewardPermissions().size() + "§7 " +
+        List<Component> lore = new ArrayList<>();
+        lore.add(Utils.parseColors("&7Currently &e" + goal.getRewardPermissions().size() + "&7 " +
                 (goal.getRewardPermissions().size() != 1 ? "permissions loaded" : "permission loaded")));
 
-        lore.add(Component.text("§7Click to change the permissions"));
+        lore.add(Utils.parseColors("&7Click to change the permissions"));
 
         if (!PlayTimeManager.getInstance().isPermissionsManagerConfigured()) {
             lore.add(Component.text(""));
-            lore.add(Component.text("§4§lWARNING: §cNo permissions plugin detected!"));
-            lore.add(Component.text("§cPermissions will not be assigned"));
+            lore.add(Utils.parseColors("&4&lWARNING: &cNo permissions plugin detected!"));
+            lore.add(Utils.parseColors("&cPermissions will not be assigned"));
         }
         Map<String, Object> scheduleInfo = goal.getNextSchedule();
         List<Component> completionCheckLore = new ArrayList<>(List.of(
-                Component.text("§7The next completion check will occur in §e"+ scheduleInfo.get("timeRemaining") +
-                        "§7 on §e"+scheduleInfo.get("nextCheck")),
+                Utils.parseColors("&7The next completion check will occur in &e"+ scheduleInfo.get("timeRemaining") +
+                        "&7 on &e"+scheduleInfo.get("nextCheck")),
                 Component.text(""),
-                Component.text("§7Completion check time is currently set to: §e"+goal.getCompletionCheckInterval()),
-                Component.text("§7which means it will occur §e"+scheduleInfo.get("timeCheckToText"))
+                Utils.parseColors("&7Completion check time is currently set to: &e"+goal.getCompletionCheckInterval()),
+                Utils.parseColors("&7which means it will occur &e"+scheduleInfo.get("timeCheckToText"))
         ));
         if (goal.isPerPlayerCheck()) {
             completionCheckLore.add(Component.text(""));
-            completionCheckLore.add(Component.text("§7Per-player check is §aenabled§7: each player has"));
-            completionCheckLore.add(Component.text("§7their own timer, times above are estimates."));
+            completionCheckLore.add(Utils.parseColors("&7Per-player check is &aenabled&7: each player has"));
+            completionCheckLore.add(Utils.parseColors("&7their own timer, times above are estimates."));
         }
         completionCheckLore.add(Component.text(""));
-        completionCheckLore.add(Component.text("§7Click to change when the next check occurs"));
+        completionCheckLore.add(Utils.parseColors("&7Click to change when the next check occurs"));
 
         inventory.setItem(Slots.COMPLETION_CHECK, createGuiItem(
                 Material.COMPASS,
-                Component.text("§e§lCompletion check settings"),
+                Utils.parseColors("&e&lCompletion check settings"),
                 completionCheckLore.toArray(new Component[0])
         ));
 
         inventory.setItem(Slots.GOAL_REWARDS, createGuiItem(
                 Material.CHEST_MINECART,
-                Component.text("§e§lRewards"),
-                Component.text("§7Currently §e" + goal.getRewardPermissions().size() + "§7 " +
+                Utils.parseColors("&e&lRewards"),
+                Utils.parseColors("&7Currently &e" + goal.getRewardPermissions().size() + "&7 " +
                         (goal.getRewardPermissions().size() != 1 ? "permissions loaded" : "permission loaded")),
-                Component.text("§7Currently §e" + goal.getRewardCommands().size() + "§7 " +
+                Utils.parseColors("&7Currently &e" + goal.getRewardCommands().size() + "&7 " +
                         (goal.getRewardCommands().size() != 1 ? "commands loaded" : "command loaded")),
                 Component.text(""),
-                Component.text("§7Click to manage rewards")
+                Utils.parseColors("&7Click to manage rewards")
 
         ));
 
         inventory.setItem(Slots.GOAL_MESSAGE, createGuiItem(
                 Material.OAK_SIGN,
-                Component.text("§e§lGoal Message"),
+                Utils.parseColors("&e&lGoal Message"),
                 Component.text(""),
-                Component.text("§7Left-click to edit the message"),
-                Component.text("§7Right-click to display the message")
+                Utils.parseColors("&7Left-click to edit the message"),
+                Utils.parseColors("&7Right-click to display the message")
         ));
 
         inventory.setItem(Slots.GOAL_SOUND, createGuiItem(
                 Material.NOTE_BLOCK,
-                Component.text("§e§lGoal Sound"),
-                Component.text("§7Current: §f" + goal.getGoalSound()),
+                Utils.parseColors("&e&lGoal Sound"),
+                Utils.parseColors("&7Current: &f" + goal.getGoalSound()),
                 Component.text(""),
-                Component.text("§7Left-click to edit the sound"),
-                Component.text("§7Right click to play the sound.")
+                Utils.parseColors("&7Left-click to edit the sound"),
+                Utils.parseColors("&7Right click to play the sound.")
         ));
 
         inventory.setItem(Slots.GOAL_ACTIVATION_STATUS, createGuiItem(
                 goal.isActive() ? Material.GREEN_CONCRETE : Material.RED_CONCRETE,
-                Component.text(goal.isActive() ? "§a§lGoal Active" : "§c§lGoal Inactive"),
-                Component.text("§7Click to " + (goal.isActive() ? "deactivate" : "activate") + " this goal")
+                Utils.parseColors(goal.isActive() ? "&a&lGoal Active" : "&c&lGoal Inactive"),
+                Utils.parseColors("&7Click to " + (goal.isActive() ? "deactivate" : "activate") + " this goal")
         ));
 
         inventory.setItem(Slots.GOAL_REPEATABLE_STATUS, createGuiItem(
                 goal.isRepeatable() ? Material.LIME_DYE : Material.GRAY_DYE,
-                Component.text(goal.isRepeatable() ? "§a§lGoal repeatable" : "§c§lGoal not repeatable"),
-                Component.text("§7Click to make this goal " + (goal.isRepeatable() ? "not " : "") + "repeatable")
+                Utils.parseColors(goal.isRepeatable() ? "&a&lGoal repeatable" : "&c&lGoal not repeatable"),
+                Utils.parseColors("&7Click to make this goal " + (goal.isRepeatable() ? "not " : "") + "repeatable")
         ));
 
         inventory.setItem(Slots.GOAL_OFFLINE_REWARDS, createGuiItem(
                 goal.areOfflineRewardsEnabled() ? Material.LIME_DYE : Material.GRAY_DYE,
-                Component.text(goal.areOfflineRewardsEnabled() ? "§a§lOffline rewards enabled" : "§c§lOffline rewards disabled"),
-                Component.text("§7Click to " + (goal.areOfflineRewardsEnabled() ? "§cdeactivate" : "§aactivate") + " §7offline rewards for this goal"),
+                Utils.parseColors(goal.areOfflineRewardsEnabled() ? "&a&lOffline rewards enabled" : "&c&lOffline rewards disabled"),
+                Utils.parseColors("&7Click to " + (goal.areOfflineRewardsEnabled() ? "&cdeactivate" : "&aactivate") + " &7offline rewards for this goal"),
                 Component.text(""),
-                Component.text("§eNote: §7Currently, only players who were"),
-                Component.text("§7online during the last completion check"),
-                Component.text("§7interval are eligible for offline rewards."),
-                Component.text("§7If they miss that window, they won't receive it.")
+                Utils.parseColors("&eNote: &7Currently, only players who were"),
+                Utils.parseColors("&7online during the last completion check"),
+                Utils.parseColors("&7interval are eligible for offline rewards."),
+                Utils.parseColors("&7If they miss that window, they won't receive it.")
         ));
 
         List<Component> perPlayerCheckLore = new ArrayList<>(List.of(
-                Component.text("§7Click to " + (goal.isPerPlayerCheck() ? "§cdisable" : "§aenable") + " §7per-player checking"),
+                Utils.parseColors("&7Click to " + (goal.isPerPlayerCheck() ? "&cdisable" : "&aenable") + " &7per-player checking"),
                 Component.text("")
         ));
         if (goal.isPerPlayerCheck()) {
-            perPlayerCheckLore.add(Component.text("§7Currently: each online player has their own"));
-            perPlayerCheckLore.add(Component.text("§7individual check timer, started when they join"));
-            perPlayerCheckLore.add(Component.text("§7and stopped when they quit"));
+            perPlayerCheckLore.add(Utils.parseColors("&7Currently: each online player has their own"));
+            perPlayerCheckLore.add(Utils.parseColors("&7individual check timer, started when they join"));
+            perPlayerCheckLore.add(Utils.parseColors("&7and stopped when they quit"));
             if (goal.isUsingCronExpression()) {
                 perPlayerCheckLore.add(Component.text(""));
-                perPlayerCheckLore.add(Component.text("§7With a cron schedule, checks still land on the"));
-                perPlayerCheckLore.add(Component.text("§7same fixed times for everyone"));
+                perPlayerCheckLore.add(Utils.parseColors("&7With a cron schedule, checks still land on the"));
+                perPlayerCheckLore.add(Utils.parseColors("&7same fixed times for everyone"));
             }
             perPlayerCheckLore.add(Component.text(""));
-            perPlayerCheckLore.add(Component.text("§eNote: §7Offline rewards have no effect while"));
-            perPlayerCheckLore.add(Component.text("§7this is enabled, since a player's timer only"));
-            perPlayerCheckLore.add(Component.text("§7exists while they're online."));
+            perPlayerCheckLore.add(Utils.parseColors("&eNote: &7Offline rewards have no effect while"));
+            perPlayerCheckLore.add(Utils.parseColors("&7this is enabled, since a player's timer only"));
+            perPlayerCheckLore.add(Utils.parseColors("&7exists while they're online."));
         } else {
-            perPlayerCheckLore.add(Component.text("§7Currently: a single shared timer"));
-            perPlayerCheckLore.add(Component.text("§7checks every online player at once, on the"));
-            perPlayerCheckLore.add(Component.text("§7schedule set in the completion check settings."));
+            perPlayerCheckLore.add(Utils.parseColors("&7Currently: a single shared timer"));
+            perPlayerCheckLore.add(Utils.parseColors("&7checks every online player at once, on the"));
+            perPlayerCheckLore.add(Utils.parseColors("&7schedule set in the completion check settings."));
 
         }
 
         inventory.setItem(Slots.GOAL_PER_PLAYER_CHECK, createGuiItem(
                 goal.isPerPlayerCheck() ? Material.LIME_DYE : Material.GRAY_DYE,
-                Component.text(goal.isPerPlayerCheck() ? "§a§lPer-player check enabled" : "§c§lPer-player check disabled"),
+                Utils.parseColors(goal.isPerPlayerCheck() ? "&a&lPer-player check enabled" : "&c&lPer-player check disabled"),
                 perPlayerCheckLore.toArray(new Component[0])
         ));
 
         inventory.setItem(Slots.GOAL_REQUIREMENTS, createGuiItem(
                 Material.PAPER,
-                Component.text("§c§lRequirements"),
-                Component.text("§7Currently §e" + goal.getRequirements().getPermissions().size() + "§7 " +
+                Utils.parseColors("&c&lRequirements"),
+                Utils.parseColors("&7Currently &e" + goal.getRequirements().getPermissions().size() + "&7 " +
                         (goal.getRequirements().getPermissions().size() != 1 ? "permissions loaded" : "permission loaded")),
-                Component.text("§7Currently §e" + goal.getRequirements().getPlaceholderConditions().size() + "§7 " +
+                Utils.parseColors("&7Currently &e" + goal.getRequirements().getPlaceholderConditions().size() + "&7 " +
                         (goal.getRequirements().getPlaceholderConditions().size() != 1 ? "conditions loaded" : "condition loaded")),
                 Component.text(""),
-                Component.text("§7Click to manage requirements")
+                Utils.parseColors("&7Click to manage requirements")
         ));
 
         inventory.setItem(Slots.UNCOMPLETE_GOAL, createGuiItem(
                 Material.PLAYER_HEAD,
-                Component.text("§e§lUncomplete Goal for Player"),
+                Utils.parseColors("&e&lUncomplete Goal for Player"),
                 Component.text(""),
-                Component.text("§7Click to remove this goal's completion"),
-                Component.text("§7from a specific player")
+                Utils.parseColors("&7Click to remove this goal's completion"),
+                Utils.parseColors("&7from a specific player")
         ));
 
         inventory.setItem(Slots.BACK_BUTTON, createGuiItem(
                 Material.MAGENTA_GLAZED_TERRACOTTA,
-                Component.text("§e§lBack")
+                Utils.parseColors("&e&lBack")
         ));
     }
 
@@ -588,8 +587,8 @@ public class GoalSettingsGui implements ProtectedGUI, Listener {
                     player.sendMessage(Utils.parseColors("&cPlayer not found!"));
                 } else if (user.hasCompletedGoal(goal.getName())) {
                     user.unmarkGoalAsCompleted(goal.getName());
-                    player.sendMessage(Component.text("[§6PlayTime§eManager§f]§7 Successfully uncompleted goal §a" +
-                            goal.getName() + "§7 for player §a" + playerName));
+                    player.sendMessage(Utils.parseColors("[&6PlayTime&eManager&f]&7 Successfully uncompleted goal &a" +
+                            goal.getName() + "&7 for player &a" + playerName));
                 } else {
                     player.sendMessage(Utils.parseColors("&cPlayer hasn't completed that goal!"));
                 }

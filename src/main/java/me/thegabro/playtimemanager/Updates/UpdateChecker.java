@@ -4,7 +4,6 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import me.thegabro.playtimemanager.Utils;
-import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.event.HoverEvent;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -280,7 +279,7 @@ public class UpdateChecker implements Listener {
                 player.sendMessage(
                         Utils.parseColors("&#FFD700▶ &#55FFFFClick here to download &#FFD700◀")
                                 .clickEvent(ClickEvent.openUrl("https://modrinth.com/plugin/" + modrinthProjectId + "/version/" + latestVersion))
-                                .hoverEvent(HoverEvent.showText(Component.text("§6§lClick to open Modrinth!")))
+                                .hoverEvent(HoverEvent.showText(Utils.parseColors("&6&lClick to open Modrinth!")))
                 );
 
                 // Decorative bottom border

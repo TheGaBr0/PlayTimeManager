@@ -111,7 +111,7 @@ public class GoalRequirementsGui implements ProtectedGUI, Listener {
                 Material.CLOCK,
                 Utils.parseColors("&6&lRequired Time: &r" + (goal.getRequirements().getTime() == Long.MAX_VALUE
                         ? "&e-" : "&e"+Utils.ticksToFormattedPlaytime(goal.getRequirements().getTime()))),
-                Component.text("§7Click to modify the required playtime")
+                Utils.parseColors("&7Click to modify the required playtime")
         ));
 
         inventory.setItem(Slots.ADD_PERMISSION, parentGui.createGuiItem(Material.CLOCK, Utils.parseColors("&e&lC"),

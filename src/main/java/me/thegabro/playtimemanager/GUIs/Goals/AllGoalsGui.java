@@ -60,7 +60,7 @@ public class AllGoalsGui implements ProtectedGUI, Listener {
         // Create GUI borders
         for(int i = 0; i < 54; i++) {
             if(i <= 9 || i >= 45 || i == leftIndex || i == rightIndex) {
-                inv.setItem(i, createGuiItem(Material.BLACK_STAINED_GLASS_PANE, Component.text("§f[§6P.T.M.§f]§7")));
+                inv.setItem(i, createGuiItem(Material.BLACK_STAINED_GLASS_PANE, Utils.parseColors("&f[&6P.T.M.&f]&7")));
                 protectedSlots.add(i);
                 if(i == leftIndex) leftIndex += 9;
                 if(i == rightIndex) rightIndex += 9;
@@ -100,13 +100,13 @@ public class AllGoalsGui implements ProtectedGUI, Listener {
                                 .append(statusIcon(goal.areOfflineRewardsEnabled(), "Offline"))
                                 .decoration(TextDecoration.ITALIC, false),
                         Utils.parseColors("").decoration(TextDecoration.ITALIC, false),
-                        Utils.parseColors("§7Requires: §e" + timeRequired + " §7playtime").decoration(TextDecoration.ITALIC, false),
-                        Utils.parseColors("§7Checked §e" + scheduleInfo.get("timeCheckToText") +
-                                " §7· next in §e" + scheduleInfo.get("timeRemaining")).decoration(TextDecoration.ITALIC, false),
-                        Utils.parseColors("§7Rewards: §e" + goal.getRewardPermissions().size() + " §7perms · §e"
-                                + goal.getRewardCommands().size() + " §7commands").decoration(TextDecoration.ITALIC, false),
-                        Utils.parseColors("§7Requirements: §e" + goal.getRequirements().getPermissions().size() + " §7perms · §e"
-                                + goal.getRequirements().getPlaceholderConditions().size() + " §7placeholder cond.").decoration(TextDecoration.ITALIC, false),
+                        Utils.parseColors("&7Requires: &e" + timeRequired + " &7playtime").decoration(TextDecoration.ITALIC, false),
+                        Utils.parseColors("&7Checked &e" + scheduleInfo.get("timeCheckToText") +
+                                " &7· next in &e" + scheduleInfo.get("timeRemaining")).decoration(TextDecoration.ITALIC, false),
+                        Utils.parseColors("&7Rewards: &e" + goal.getRewardPermissions().size() + " &7perms · &e"
+                                + goal.getRewardCommands().size() + " &7commands").decoration(TextDecoration.ITALIC, false),
+                        Utils.parseColors("&7Requirements: &e" + goal.getRequirements().getPermissions().size() + " &7perms · &e"
+                                + goal.getRequirements().getPlaceholderConditions().size() + " &7placeholder cond.").decoration(TextDecoration.ITALIC, false),
                         Utils.parseColors("").decoration(TextDecoration.ITALIC, false),
                         Utils.parseColors("&c&oShift-Right Click to delete")
                 );
@@ -120,7 +120,7 @@ public class AllGoalsGui implements ProtectedGUI, Listener {
             // Display message if no goals exist
             inv.setItem(22, createGuiItem(
                     Material.BARRIER,
-                    Utils.parseColors("§c§lNo goals have been created!")
+                    Utils.parseColors("&c&lNo goals have been created!")
             ));
         }
     }
@@ -230,7 +230,7 @@ public class AllGoalsGui implements ProtectedGUI, Listener {
                 if(!message.isEmpty()){
                     goalsManager.addGoal(new Goal(plugin, message, false));
                 }
-                player.sendMessage(Utils.parseColors("&aGoal §e" + message + " &ahas been created"));
+                player.sendMessage(Utils.parseColors("&aGoal &e" + message + " &ahas been created"));
             } else {
                 player.sendMessage(Utils.parseColors("&cGoal creation cancelled"));
             }

@@ -6,6 +6,7 @@ import me.thegabro.playtimemanager.Customizations.PlaytimeFormats.PlaytimeFormat
 import me.thegabro.playtimemanager.Customizations.PlaytimeFormats.PlaytimeFormatsConfiguration;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
+import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -75,6 +76,15 @@ public class Utils {
         }
 
         return MINI_MESSAGE.deserialize(legacyToMiniMessageTags(input));
+    }
+
+    /**
+     * Like {@link #parseColors(String)}, with tags of our own in the input. Use
+     * {@code Placeholder.unparsed("name", value)} and {@code <name>} in the input to show a value exactly
+     * as it was typed, e.g. a command that contains color codes.
+     */
+    public static Component parseColors(String input, TagResolver... tags) {
+        return MINI_MESSAGE.deserialize(legacyToMiniMessageTags(input), tags);
     }
 
     /**

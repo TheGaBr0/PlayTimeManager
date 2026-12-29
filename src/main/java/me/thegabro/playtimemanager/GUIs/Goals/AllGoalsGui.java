@@ -9,7 +9,7 @@ import me.thegabro.playtimemanager.Utils;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.format.TextDecoration;
-import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -26,12 +26,14 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 public class AllGoalsGui implements ProtectedGUI, Listener {
     private final Inventory inv;
     private final ArrayList<Integer> protectedSlots = new ArrayList<>();
+    private final Map<Integer, String> goalNames = new HashMap<>(); // by slot
     private final PlayTimeManager plugin = PlayTimeManager.getInstance();
     private final GoalsManager goalsManager = GoalsManager.getInstance();
     public AllGoalsGui() {
@@ -55,6 +57,7 @@ public class AllGoalsGui implements ProtectedGUI, Listener {
                 .toList();
 
         protectedSlots.clear();
+        goalNames.clear();
         inv.clear();
 
         // Create GUI borders
@@ -83,7 +86,7 @@ public class AllGoalsGui implements ProtectedGUI, Listener {
                 // Create goal item
                 ItemStack item = goal.isActive() ?  new ItemStack(Material.EXPERIENCE_BOTTLE) : new ItemStack(Material.RED_DYE);
                 ItemMeta meta = item.getItemMeta();
-                meta.displayName(Utils.parseColors("&e" + goal.getName()).decoration(TextDecoration.ITALIC, false));
+                meta.displayName(Utils.parseColors("&e<name>", Placeholder.unparsed("name", goal.getName())).decoration(TextDecoration.ITALIC, false));
 
                 Map<String, Object> scheduleInfo = goal.getNextSchedule();
                 String timeRequired = goal.getRequirements().getTime() != Long.MAX_VALUE
@@ -114,6 +117,7 @@ public class AllGoalsGui implements ProtectedGUI, Listener {
                 item.setItemMeta(meta);
 
                 inv.setItem(slot, item);
+                goalNames.put(slot, goal.getName());
                 slot++;
             }
         } else {
@@ -158,8 +162,6 @@ public class AllGoalsGui implements ProtectedGUI, Listener {
 
     public void onGUIClick(Player whoClicked, int slot, ItemStack clickedItem, @NotNull InventoryAction action, InventoryClickEvent event) {
 
-        String goalName = "";
-
         if (clickedItem == null || clickedItem.getType().equals(Material.AIR)
                 || clickedItem.getType().equals(Material.BLACK_STAINED_GLASS_PANE)) {
             return;
@@ -170,9 +172,12 @@ public class AllGoalsGui implements ProtectedGUI, Listener {
             return;
         }
 
-        if(clickedItem.getItemMeta().hasDisplayName() && clickedItem.getType() != Material.BARRIER){
-            goalName = PlainTextComponentSerializer.plainText().serialize(clickedItem.getItemMeta().displayName());
-            Goal g = goalsManager.getGoal(goalName);
+        if (goalNames.containsKey(slot)) {
+            Goal g = goalsManager.getGoal(goalNames.get(slot));
+            if (g == null) { // deleted since the GUI was opened
+                initializeItems();
+                return;
+            }
 
             if (event.isShiftClick() && event.isRightClick()) {
                 handleDeleteGoal(whoClicked, g);

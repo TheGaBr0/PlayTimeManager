@@ -12,7 +12,7 @@ import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.event.HoverEvent;
 import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.format.TextDecoration;
-import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -110,7 +110,7 @@ public class GoalRewardsGui implements ProtectedGUI, Listener {
                 }
             }
 
-            inventory.setItem(i, parentGui.createGuiItem(icon, Utils.parseColors((isPermission ? "&e" : "&b") + item), lore.toArray(Component[]::new)));
+            inventory.setItem(i, parentGui.createGuiItem(icon, Utils.parseColors((isPermission ? "&e" : "&b") + "<entry>", Placeholder.unparsed("entry", item)), lore.toArray(Component[]::new)));
         }
     }
 
@@ -190,24 +190,26 @@ public class GoalRewardsGui implements ProtectedGUI, Listener {
             case Slots.DELETE_ALL -> handleDeleteAll(whoClicked);
             default -> {
                 if (slot < ITEMS_PER_PAGE && clickedItem.getItemMeta() != null) {
-                    String display = PlainTextComponentSerializer.plainText().serialize(clickedItem.getItemMeta().displayName());
-
                     int index = currentPage * ITEMS_PER_PAGE + slot;
-                    boolean isPermission = index < goal.getRewardPermissions().size();
+                    int permissions = goal.getRewardPermissions().size();
+                    boolean isPermission = index < permissions;
+                    if (!isPermission && index - permissions >= goal.getRewardCommands().size()) return; // an empty slot
+                    // From the list and not from the item's name, which is only what the player sees
+                    String entry = isPermission ? goal.getRewardPermissions().get(index) : goal.getRewardCommands().get(index - permissions);
 
                     if (event.isShiftClick() && event.isRightClick()) {
                         if (isPermission) {
-                            goal.removePermission(display);
+                            goal.removePermission(entry);
                         } else {
-                            goal.removeCommand(display);
+                            goal.removeCommand(entry);
                         }
                         updateRewardsPage();
                     } else if (!event.getClick().isCreativeAction()) {
                         whoClicked.closeInventory();
                         if (isPermission) {
-                            openEditPermissionDialog(whoClicked, display);
+                            openEditPermissionDialog(whoClicked, entry);
                         } else {
-                            openEditCommandDialog(whoClicked, display);
+                            openEditCommandDialog(whoClicked, entry);
                         }
                     }
                 }
@@ -244,7 +246,7 @@ public class GoalRewardsGui implements ProtectedGUI, Listener {
             if (!message.equalsIgnoreCase("cancel")) {
                 if(!message.isEmpty()){
                     goal.addPermission(message);
-                    player.sendMessage(Utils.parseColors("&aPermission added: &f" + message));
+                    player.sendMessage(Utils.parseColors("&aPermission added: &f<new>", Placeholder.unparsed("new", message)));
                 }
             } else {
                 player.sendMessage(Utils.parseColors("&cPermission addition cancelled"));
@@ -259,12 +261,13 @@ public class GoalRewardsGui implements ProtectedGUI, Listener {
         Component divider = Utils.parseColors("&8▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬");
 
         Component instructions = Utils.parseColors(
-                "&fCurrent Permission: &7" + oldPermission + "\n" +
+                "&fCurrent Permission: &7<old>\n" +
                         "&7Enter a new permission node:\n" +
                         "&7• Type the new permission\n" +
                         "&7• Type &c&ocancel&r&7 to exit\n"+
                         "&7If chat input &cdoesn't work&7 please take a look at the wiki\n"+
-                        "&7For more info regarding the issue and workarounds."
+                        "&7For more info regarding the issue and workarounds.",
+                Placeholder.unparsed("old", oldPermission)
         );
 
         Component fullMessage = Component.empty()
@@ -286,7 +289,8 @@ public class GoalRewardsGui implements ProtectedGUI, Listener {
                     goal.removePermission(oldPermission);
                     goal.addPermission(message);
                 }
-                player.sendMessage(Utils.parseColors("&aPermission updated from &f" + oldPermission + " &ato &f" + message));
+                player.sendMessage(Utils.parseColors("&aPermission updated from &f<old> &ato &f<new>",
+                        Placeholder.unparsed("old", oldPermission), Placeholder.unparsed("new", message)));
             } else {
                 player.sendMessage(Utils.parseColors("&cPermission edit cancelled"));
             }
@@ -330,7 +334,7 @@ public class GoalRewardsGui implements ProtectedGUI, Listener {
                         return;
                     }
                     goal.addCommand(input);
-                    p.sendMessage(Utils.parseColors("&7Command &b" + input + " &7added. It will be executed when a player reaches the goal &e" + goal.getName()));
+                    p.sendMessage(Utils.parseColors("&7Command &b<new> &7added. It will be executed when a player reaches the goal &e" + goal.getName(), Placeholder.unparsed("new", input)));
                     openInventory(p);
                 }
         );
@@ -341,13 +345,14 @@ public class GoalRewardsGui implements ProtectedGUI, Listener {
         Component divider = Utils.parseColors("&8▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬");
 
         Component instructions = Utils.parseColors(
-                "&fCurrent Command: &7" + oldCommand + "\n" +
+                "&fCurrent Command: &7<old>\n" +
                         "&7Enter a new command:\n" +
                         "&7• Commands must be valid and use '/' as a prefix\n" +
                         "&7• Available placeholders: PLAYER_NAME\n" +
                         "&7• Type &c&ocancel&r&7 to exit\n"+
                         "&7If chat input &cdoesn't work&7 please take a look at the wiki\n"+
-                        "&7For more info regarding the issue and workarounds."
+                        "&7For more info regarding the issue and workarounds.",
+                Placeholder.unparsed("old", oldCommand)
         );
 
         Component fullMessage = Component.empty()

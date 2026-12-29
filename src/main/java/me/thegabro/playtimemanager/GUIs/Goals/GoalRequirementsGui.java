@@ -9,7 +9,7 @@ import me.thegabro.playtimemanager.PlayTimeManager;
 import me.thegabro.playtimemanager.Utils;
 import me.thegabro.playtimemanager.Events.ChatEventManager;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -95,7 +95,7 @@ public class GoalRequirementsGui implements ProtectedGUI, Listener {
                 if (!exists) lore.addAll(List.of(Utils.parseColors(""), Utils.parseColors("&c⚠ Group '" + group + "' does not exist!"), Utils.parseColors("&cCheck LuckPerms or remove this.")));
             }
 
-            inventory.setItem(i, parentGui.createGuiItem(icon, Utils.parseColors((isPermission ? "&e" : "&b") + item), lore.toArray(Component[]::new)));
+            inventory.setItem(i, parentGui.createGuiItem(icon, Utils.parseColors((isPermission ? "&e" : "&b") + "<entry>", Placeholder.unparsed("entry", item)), lore.toArray(Component[]::new)));
         }
 
         addControlButtons();
@@ -161,19 +161,21 @@ public class GoalRequirementsGui implements ProtectedGUI, Listener {
             case Slots.DELETE_ALL -> handleDeleteAll(whoClicked);
             default -> {
                 if (slot < ITEMS_PER_PAGE && clickedItem.getItemMeta() != null) {
-                    String display = PlainTextComponentSerializer.plainText().serialize(clickedItem.getItemMeta().displayName());
-
                     int index = currentPage * ITEMS_PER_PAGE + slot;
-                    boolean isPermission = index < goal.getRequirements().getPermissions().size();
+                    int permissions = goal.getRequirements().getPermissions().size();
+                    boolean isPermission = index < permissions;
+                    if (!isPermission && index - permissions >= goal.getRequirements().getPlaceholderConditions().size()) return; // an empty slot
+                    // From the list and not from the item's name, which is only what the player sees
+                    String entry = isPermission ? goal.getRequirements().getPermissions().get(index) : goal.getRequirements().getPlaceholderConditions().get(index - permissions);
 
                     if (event.isShiftClick() && event.isRightClick()) {
-                        if (isPermission) goal.removeRequirementPermission(display);
-                        else goal.removePlaceholderCondition(display);
+                        if (isPermission) goal.removeRequirementPermission(entry);
+                        else goal.removePlaceholderCondition(entry);
                         updateRequirementsPage();
                     } else if (!event.getClick().isCreativeAction()) {
                         whoClicked.closeInventory();
-                        if (isPermission) openEditPermissionDialog(whoClicked, display);
-                        else openEditPlaceholderDialog(whoClicked, display);
+                        if (isPermission) openEditPermissionDialog(whoClicked, entry);
+                        else openEditPlaceholderDialog(whoClicked, entry);
                     }
                 }
             }
@@ -285,7 +287,7 @@ public class GoalRequirementsGui implements ProtectedGUI, Listener {
             if (!message.equalsIgnoreCase("cancel")) {
                 if(!message.isEmpty()){
                     goal.addRequirementPermission(message);
-                    player.sendMessage(Utils.parseColors("&aPermission added: &f" + message));
+                    player.sendMessage(Utils.parseColors("&aPermission added: &f<new>", Placeholder.unparsed("new", message)));
                 }
             } else {
                 player.sendMessage(Utils.parseColors("&cPermission addition cancelled"));
@@ -330,7 +332,7 @@ public class GoalRequirementsGui implements ProtectedGUI, Listener {
                 if(!message.isEmpty()) {
                     if (placeholderConditionEvaluator.isValid(player, message)) {
                         goal.addPlaceholderCondition(message);
-                        player.sendMessage(Utils.parseColors("&aPlaceholder condition added: &f" + message));
+                        player.sendMessage(Utils.parseColors("&aPlaceholder condition added: &f<new>", Placeholder.unparsed("new", message)));
                     } else {
                         player.sendMessage(Utils.parseColors("&cThis placeholder condition is not valid"));
                     }
@@ -348,12 +350,13 @@ public class GoalRequirementsGui implements ProtectedGUI, Listener {
         Component divider = Utils.parseColors("&8▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬");
 
         Component instructions = Utils.parseColors(
-                "&fCurrent Permission: &7" + oldPermission + "\n" +
+                "&fCurrent Permission: &7<old>\n" +
                         "&7Enter a new permission node:\n" +
                         "&7• Type the new permission\n" +
                         "&7• Type &c&ocancel&r&7 to exit\n"+
                         "&7If chat input &cdoesn't work&7 please take a look at the wiki\n"+
-                        "&7For more info regarding the issue and workarounds."
+                        "&7For more info regarding the issue and workarounds.",
+                Placeholder.unparsed("old", oldPermission)
         );
 
         Component fullMessage = Component.empty()
@@ -375,7 +378,8 @@ public class GoalRequirementsGui implements ProtectedGUI, Listener {
                     goal.removeRequirementPermission(oldPermission);
                     goal.addRequirementPermission(message);
                 }
-                player.sendMessage(Utils.parseColors("&aPermission updated from &f" + oldPermission + " &ato &f" + message));
+                player.sendMessage(Utils.parseColors("&aPermission updated from &f<old> &ato &f<new>",
+                        Placeholder.unparsed("old", oldPermission), Placeholder.unparsed("new", message)));
             } else {
                 player.sendMessage(Utils.parseColors("&cPermission edit cancelled"));
             }
@@ -389,7 +393,7 @@ public class GoalRequirementsGui implements ProtectedGUI, Listener {
         Component divider = Utils.parseColors("&8▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬");
 
         Component instructions = Utils.parseColors(
-                "&fCurrent Placeholder: &7" + oldPlaceholder + "\n" +
+                "&fCurrent Placeholder: &7<old>\n" +
                         "&7Enter a new placeholder condition:\n" +
                         "&7• Must be a boolean expression \n" +
                         "&7• Only expressions with 2 operands are accepted\n" +
@@ -399,7 +403,8 @@ public class GoalRequirementsGui implements ProtectedGUI, Listener {
                         "&7  • &f%PTM_nickname_top_1% == PLAYER_NAME\n" +
                         "&7• Type &c&ocancel&r&7 to exit\n"+
                         "&7If chat input &cdoesn't work&7 please take a look at the wiki\n"+
-                        "&7For more info regarding the issue and workarounds."
+                        "&7For more info regarding the issue and workarounds.",
+                Placeholder.unparsed("old", oldPlaceholder)
         );
 
         Component fullMessage = Component.empty()
@@ -420,7 +425,8 @@ public class GoalRequirementsGui implements ProtectedGUI, Listener {
                     if (placeholderConditionEvaluator.isValid(player, message)) {
                         goal.removePlaceholderCondition(oldPlaceholder);
                         goal.addPlaceholderCondition(message);
-                        player.sendMessage(Utils.parseColors("&aPlaceholder updated from &f" + oldPlaceholder + " &ato &f" + message));
+                        player.sendMessage(Utils.parseColors("&aPlaceholder updated from &f<old> &ato &f<new>",
+                        Placeholder.unparsed("old", oldPlaceholder), Placeholder.unparsed("new", message)));
                     } else {
                         player.sendMessage(Utils.parseColors("&cThis placeholder condition is not valid"));
                     }

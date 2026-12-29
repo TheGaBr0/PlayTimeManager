@@ -1,5 +1,6 @@
 package me.thegabro.playtimemanager.GUIs.JoinStreak;
 
+import me.thegabro.playtimemanager.GUIs.ProtectedGUI;
 import me.thegabro.playtimemanager.JoinStreaks.ManagingClasses.CycleScheduler;
 import me.thegabro.playtimemanager.JoinStreaks.ManagingClasses.RewardRegistry;
 import me.thegabro.playtimemanager.JoinStreaks.Models.JoinStreakReward;
@@ -20,7 +21,6 @@ import org.bukkit.event.inventory.InventoryAction;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.inventory.Inventory;
-import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.jetbrains.annotations.NotNull;
@@ -30,7 +30,7 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 
-public class AllJoinStreakRewardsGui implements InventoryHolder, Listener {
+public class AllJoinStreakRewardsGui implements ProtectedGUI, Listener {
 
     private final Inventory inv;
     private final ArrayList<Integer> protectedSlots = new ArrayList<>();

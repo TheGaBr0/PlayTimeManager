@@ -16,6 +16,7 @@ import me.thegabro.playtimemanager.Events.QuitEventManager;
 import me.thegabro.playtimemanager.ExternalPluginSupport.AFKManager;
 import me.thegabro.playtimemanager.ExternalPluginSupport.LuckPerms.LuckPermsManager;
 import me.thegabro.playtimemanager.ExternalPluginSupport.PlaceHolders.PlayTimePlaceHolders;
+import me.thegabro.playtimemanager.GUIs.InventoryListener;
 import me.thegabro.playtimemanager.GUIs.Goals.AllGoalsGui;
 import me.thegabro.playtimemanager.GUIs.Goals.GoalRequirementsGui;
 import me.thegabro.playtimemanager.GUIs.Goals.GoalRewardsGui;
@@ -154,6 +155,7 @@ public class PlayTimeManager extends JavaPlugin {
         getServer().getPluginManager().registerEvents(ChatEventManager.getInstance(), this);
 
 
+        InventoryListener.getInstance(); // registers itself: it protects the items of every GUI
         Bukkit.getPluginManager().registerEvents(new AllGoalsGui(), this);
         Bukkit.getPluginManager().registerEvents(new GoalSettingsGui(), this);
         Bukkit.getPluginManager().registerEvents(new GoalRewardsGui(), this);

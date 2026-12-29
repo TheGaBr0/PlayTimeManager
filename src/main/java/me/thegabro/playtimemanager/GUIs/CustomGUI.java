@@ -2,11 +2,10 @@ package me.thegabro.playtimemanager.GUIs;
 
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
-import org.bukkit.inventory.InventoryHolder;
 
 //Interface that all custom GUIs should implement
 
-interface CustomGUI extends InventoryHolder {
+interface CustomGUI extends ProtectedGUI {
 
     /**
      * Handle GUI click events

@@ -1,5 +1,6 @@
 package me.thegabro.playtimemanager.GUIs.Misc;
 
+import me.thegabro.playtimemanager.GUIs.ProtectedGUI;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -7,7 +8,6 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.Inventory;
-import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import net.kyori.adventure.text.Component;
@@ -18,7 +18,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Arrays;
 import java.util.function.Consumer;
 
-public class ConfirmationGui implements InventoryHolder, Listener {
+public class ConfirmationGui implements ProtectedGUI, Listener {
     private static final int GUI_SIZE = 27;
 
     private static final class Slots {

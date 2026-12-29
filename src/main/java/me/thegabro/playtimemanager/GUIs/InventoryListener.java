@@ -83,11 +83,10 @@ public class InventoryListener implements Listener {
     @EventHandler
     public void onInventoryClick(InventoryClickEvent e) {
         InventoryHolder holder = e.getInventory().getHolder();
+        if (holder instanceof ProtectedGUI) e.setCancelled(true);
 
-        // Check if this is one of our custom GUIs
+        // The other GUIs handle their clicks themselves
         if (holder instanceof CustomGUI && e.getWhoClicked() instanceof Player player) {
-            e.setCancelled(true);
-
             // Only the GUI's own slots are GUI actions: items in the player's inventory are not ours to trust
             if (e.getRawSlot() < 0 || e.getRawSlot() >= e.getInventory().getSize()) return;
 
@@ -129,7 +128,7 @@ public class InventoryListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onInventoryDrag(InventoryDragEvent e) {
-        if (e.getInventory().getHolder() instanceof CustomGUI) {
+        if (e.getInventory().getHolder() instanceof ProtectedGUI) {
             e.setCancelled(true);
         }
     }

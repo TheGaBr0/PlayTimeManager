@@ -1,5 +1,6 @@
 package me.thegabro.playtimemanager.GUIs.Goals;
 
+import me.thegabro.playtimemanager.GUIs.ProtectedGUI;
 import me.thegabro.playtimemanager.Events.ChatEventManager;
 import me.thegabro.playtimemanager.GUIs.JoinStreak.JoinStreakRewardSettingsGui;
 import me.thegabro.playtimemanager.Goals.Goal;
@@ -23,7 +24,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
 
-public class GoalSettingsGui implements InventoryHolder, Listener {
+public class GoalSettingsGui implements ProtectedGUI, Listener {
     private static final int GUI_SIZE = 45;
     private Inventory inventory;
     private Goal goal;

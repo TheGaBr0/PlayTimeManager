@@ -1,4 +1,5 @@
 package me.thegabro.playtimemanager.GUIs.JoinStreak;
+import me.thegabro.playtimemanager.GUIs.ProtectedGUI;
 import me.thegabro.playtimemanager.Events.ChatEventManager;
 import me.thegabro.playtimemanager.GUIs.Misc.ConfirmationGui;
 import me.thegabro.playtimemanager.JoinStreaks.ManagingClasses.RewardRegistry;
@@ -19,7 +20,6 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.Inventory;
-import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.jetbrains.annotations.NotNull;
@@ -27,7 +27,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
-public class JoinStreakRewardSettingsGui implements InventoryHolder, Listener {
+public class JoinStreakRewardSettingsGui implements ProtectedGUI, Listener {
     private static final int GUI_SIZE = 54;
     private Inventory inventory;
     private JoinStreakReward reward;

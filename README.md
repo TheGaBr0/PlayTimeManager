@@ -4,13 +4,13 @@
 ![Spiget Downloads](https://img.shields.io/spiget/downloads/118284?logo=spigotmc&label=Spigot%20downloads&color=f0972e&cacheSeconds=https%3A%2F%2Fwww.spigotmc.org%2Fresources%2Fplaytimemanager.118284%2F&link=https%3A%2F%2Fwww.spigotmc.org%2Fresources%2Fplaytimemanager.118284%2F)
 
 
-![alt text](https://i.imgur.com/cMGDraE.png "PlayTime Logo")
+![alt text](https://raw.githubusercontent.com/TheGaBr0/PlayTimeManager/main/docs/images/logo.png "PlayTime Logo")
 <div align="center">
   <a href="https://discord.gg/yRHpgsjtRK">
-    <img src="https://i.imgur.com/Vd5Rfxy.png" alt="Discord">
+    <img src="https://raw.githubusercontent.com/TheGaBr0/PlayTimeManager/main/docs/images/button-discord.png" alt="Discord">
   </a>
   <a href="https://github.com/TheGaBr0/PlayTimeManager/wiki">
-    <img src="https://i.imgur.com/PU7u3HM.png" alt="Wiki">
+    <img src="https://raw.githubusercontent.com/TheGaBr0/PlayTimeManager/main/docs/images/button-wiki.png" alt="Wiki">
   </a>
 </div>
 
@@ -21,15 +21,25 @@ I thought this could be useful to other server administrators as well, so I deci
 
 ---
 
-![alt text](https://i.imgur.com/NwhTysY.png "Landing page")
+![alt text](https://raw.githubusercontent.com/TheGaBr0/PlayTimeManager/main/docs/images/landing-page.png "Landing page")
 
 ## Examples of usage
 
 <div align="center">
-  <img src="https://i.imgur.com/0zAmQde.gif" alt="Formatted Playtime Example" width="45%">
-  <img src="https://i.imgur.com/saWMotz.gif" alt="Playtime Stats Example" width="45%">
+  <img src="https://raw.githubusercontent.com/TheGaBr0/PlayTimeManager/main/docs/images/formatted-playtime.gif" alt="Formatted Playtime Example" width="45%">
+  <img src="https://raw.githubusercontent.com/TheGaBr0/PlayTimeManager/main/docs/images/playtime-stats.gif" alt="Playtime Stats Example" width="45%">
 </div>
 
+
+
+## Web dashboard gallery
+
+<div align="center">
+  <p><b>Server overview and charts</b></p>
+  <img src="https://raw.githubusercontent.com/TheGaBr0/PlayTimeManager/main/docs/images/dashboard-overview.gif" alt="Web dashboard overview and charts" width="90%">
+  <p><b>Goals and rewards</b></p>
+  <img src="https://raw.githubusercontent.com/TheGaBr0/PlayTimeManager/main/docs/images/dashboard-goals-rewards.gif" alt="Web dashboard goals and rewards" width="90%">
+</div>
 
 
 ## Commands, permissions, placeholders and tutorials
@@ -45,13 +55,14 @@ Ready to get started? The comprehensive [PlayTimeManager Wiki](https://github.co
 - **Fast, efficient data access with smart caching** - Optimized performance for lightweight operation
 - **Automatic updates that preserve your settings across versions** - Automated update process without losing configurations
 - **PlaceholderAPI and LuckPerms integrations** - Full compatibility with popular server management plugins
-- **Hex colors and legacy style support** - Complete color customization options for all text elements
+- **MiniMessage, Hex colors and legacy style support** - Complete color customization options for all text elements
 - **Fully customizable formatting, messages, and GUIs** - Tailor every aspect to match your server's theme
 - **Dynamic Leaderboards** - Real-time player ranking system based on playtime
 - **AFK Detection Support** - Accurate playtime tracking that excludes idle time
 - **Multi-language Support** - Player-facing messages can all be localized
 - **Multiple database backend support** - Choose between SQLite, PostgreSQL, MySQL, and MariaDB with seamless data migration between database types
 - **Flexible time format system** - Track and display playtime in years, months, weeks, days, hours, minutes, seconds, and Minecraft days (20-minute cycles)
+- **Vanish Stealth Mode** - Fully vanish-aware integration that prevents vanished players from being exposed by the plugin.
 
 ## Use Cases
 - **Automatic Staff Promotions** - Promote players to staff ranks after specific playtime
@@ -63,4 +74,3 @@ Ready to get started? The comprehensive [PlayTimeManager Wiki](https://github.co
 - **Join Streak Rewards** - Reward players for consecutive daily logins and playtime
   
 </details>
-

@@ -28,8 +28,18 @@ public class RewardExecutor {
         return instance;
     }
 
-    public void processCompletedReward(OnlineUser onlineUser, RewardSubInstance subInstance) {
+    /**
+     * Grants a reward and records it as received.
+     *
+     * @return false if the reward is not configured anymore: nothing is granted and it keeps waiting
+     */
+    public boolean processCompletedReward(OnlineUser onlineUser, RewardSubInstance subInstance) {
         JoinStreakReward reward = RewardRegistry.getInstance().getReward(subInstance.mainInstanceID());
+        if (reward == null) {
+            plugin.getLogger().warning("Join streak reward " + subInstance.mainInstanceID() + " waiting for "
+                    + onlineUser.getNickname() + " is not configured anymore: it was not granted");
+            return false;
+        }
 
         // Logic for expired rewards: only mark as received if the player's current relative
         // join streak meets the condition. This prevents issues when players don't claim
@@ -64,7 +74,9 @@ public class RewardExecutor {
         messageService.sendRewardRelatedMessage(onlineUser, subInstance, reward.getRewardMessage());
 
         playRewardSound(onlineUser.getPlayerInstance(), reward);
+        return true;
     }
+
     private void assignPermissionsForReward(OnlineUser onlineUser, JoinStreakReward reward) {
         ArrayList<String> permissions = reward.getPermissions();
         if (permissions != null && !permissions.isEmpty()) {

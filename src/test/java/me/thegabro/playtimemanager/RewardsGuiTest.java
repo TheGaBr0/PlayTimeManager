@@ -259,4 +259,29 @@ class RewardsGuiTest extends PluginTestBase {
         assertFalse(me.thegabro.playtimemanager.GUIs.InventoryListener.getInstance()
                 .hasActiveGUI(player.getUniqueId()), "the GUI is no longer registered for the player");
     }
+
+    @Test
+    void claimAllSkipsARewardThatIsNotConfiguredAnymore() throws Exception {
+        reward(1, "deleted");
+        JoinStreakReward kept = reward(2, "kept");
+        JoinStreakReward far = reward(50, "far");
+        PlayerMock player = joinWithoutAutoClaim("Survivor");
+        JoinStreaksManager.getInstance().resetMissingPlayerStreaksAsync();
+        settle();
+        var streaks = DatabaseHandler.getInstance().getStreakDAO();
+        assertEquals(2, streaks.getRewardsToBeClaimed(player.getUniqueId().toString()).size(), "setup: two waiting");
+
+        // As after deleting the first reward's file by hand and reloading
+        RewardRegistry.getInstance().clearRewards();
+        RewardRegistry.getInstance().addReward(kept);
+        RewardRegistry.getInstance().addReward(far);
+        openRewardsGui(player);
+        player.simulateInventoryClick(CLAIM_ALL_SLOT);
+        settle();
+
+        assertEquals(0, given("deleted"));
+        assertEquals(1, given("kept"), "the other rewards are still claimed");
+        assertEquals(1, streaks.getRewardsToBeClaimed(player.getUniqueId().toString()).size(),
+                "the missing one is not lost: it can be claimed if its file comes back");
+    }
 }

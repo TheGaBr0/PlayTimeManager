@@ -630,8 +630,7 @@ public class RewardsInfoGui extends BaseCustomGUI {
 
         int claimedCount = 0;
         for (RewardSubInstance subInstance : claimableRewards) {
-            rewardExecutor.processCompletedReward(onlineUser, subInstance);
-            claimedCount++;
+            if (rewardExecutor.processCompletedReward(onlineUser, subInstance)) claimedCount++;
         }
 
         if (claimedCount > 0) {

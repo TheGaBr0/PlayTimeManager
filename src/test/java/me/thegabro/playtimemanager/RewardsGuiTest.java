@@ -310,4 +310,47 @@ class RewardsGuiTest extends PluginTestBase {
         assertTrue(DatabaseHandler.getInstance().getStreakDAO()
                 .getRewardsToBeClaimed(player.getUniqueId().toString()).isEmpty());
     }
+
+    @Test
+    void aRewardCannotBeClaimedTwiceWhenUsersAreReloadedWithTheGuiOpen() throws Exception {
+        reward(1, "once");
+        reward(50, "far");
+        PlayerMock player = joinWithoutAutoClaim("Reloaded");
+        int slot = slotsOfType(openRewardsGui(player), "CLAIMABLE").get(0);
+
+        // What /playtimereload does to the online users
+        OnlineUsersManager users = OnlineUsersManager.getInstance();
+        users.removeOnlineUser(users.getOnlineUser("Reloaded"));
+        users.loadOnlineUsers(null);
+        settle();
+
+        player.simulateInventoryClick(slot);
+        settle();
+        assertEquals(1, given("once"), "claimed from the GUI opened before the reload");
+
+        assertTrue(users.getOnlineUser("Reloaded").getRewardsToBeClaimed().isEmpty(), "not waiting anymore");
+        player.closeInventory();
+        assertTrue(slotsOfType(openRewardsGui(player), "CLAIMABLE").isEmpty(), "and not offered again");
+    }
+
+    @Test
+    void nothingIsClaimedWhileUsersAreBeingReloaded() throws Exception {
+        reward(1, "midreload");
+        reward(50, "far");
+        PlayerMock player = joinWithoutAutoClaim("MidReload");
+        int slot = slotsOfType(openRewardsGui(player), "CLAIMABLE").get(0);
+
+        OnlineUsersManager users = OnlineUsersManager.getInstance();
+        users.removeOnlineUser(users.getOnlineUser("MidReload"));
+        player.simulateInventoryClick(slot);
+        player.simulateInventoryClick(CLAIM_ALL_SLOT);
+        settle();
+        assertEquals(0, given("midreload"));
+
+        users.loadOnlineUsers(null);
+        settle();
+        player.simulateInventoryClick(slot);
+        settle();
+        assertEquals(1, given("midreload"), "it can be claimed once the reload is over");
+    }
 }

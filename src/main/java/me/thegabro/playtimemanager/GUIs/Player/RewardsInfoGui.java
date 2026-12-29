@@ -12,6 +12,7 @@ import me.thegabro.playtimemanager.JoinStreaks.Models.RewardSubInstance;
 import me.thegabro.playtimemanager.PlayTimeManager;
 import me.thegabro.playtimemanager.Users.DBUser;
 import me.thegabro.playtimemanager.Users.OnlineUser;
+import me.thegabro.playtimemanager.Users.OnlineUsersManager;
 import me.thegabro.playtimemanager.Utils;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
@@ -39,7 +40,7 @@ public class RewardsInfoGui extends BaseCustomGUI {
     private final RewardExecutor rewardExecutor = RewardExecutor.getInstance();
     private final GUIsConfiguration config;
     private final boolean isOwner;
-    private final DBUser subject;
+    private DBUser subject; // replaced by the current instance when claiming, see currentOwner()
     private OfflinePlayer resolvedOfflinePlayer;
     private int currentPage = 0;
     private final List<RewardDisplayItem> allDisplayItems = new ArrayList<>();
@@ -553,6 +554,23 @@ public class RewardsInfoGui extends BaseCustomGUI {
     // Reward claiming
     // -------------------------------------------------------------------------
 
+    /**
+     * The player's current data. A plugin reload replaces it while this GUI stays open: claiming on the
+     * old instance would leave the reward waiting in the new one, to be claimed a second time.
+     *
+     * @return null (after telling the player) while the data is being reloaded
+     */
+    private @Nullable OnlineUser currentOwner() {
+        OnlineUser current = OnlineUsersManager.getInstance().getOnlineUserByUUID(subject.getUuid());
+        if (current == null) {
+            sender.sendMessage(Utils.parseColors(Utils.withPrefix(config.getString("rewards-gui.messages.error-processing"))));
+            playSound(config.getString("rewards-gui.sounds.claim-error"), sender);
+            return null;
+        }
+        subject = current;
+        return current;
+    }
+
     private void claimReward(String instance) {
         if (!validateSession()) { handleInvalidSession(); return; }
 
@@ -579,7 +597,8 @@ public class RewardsInfoGui extends BaseCustomGUI {
                 return;
             }
 
-            if (!(subject instanceof OnlineUser onlineUser)) return;
+            OnlineUser onlineUser = currentOwner();
+            if (onlineUser == null) return;
 
             // The item only names a reward: grant it only if it is really waiting for this player
             RewardSubInstance waiting = onlineUser.getRewardsToBeClaimed().stream().filter(r ->
@@ -624,9 +643,14 @@ public class RewardsInfoGui extends BaseCustomGUI {
             return;
         }
 
-        List<RewardSubInstance> claimableRewards = subject.getRewardsToBeClaimed();
-        if (claimableRewards.isEmpty()) return;
-        if (!(subject instanceof OnlineUser onlineUser)) return;
+        OnlineUser onlineUser = currentOwner();
+        if (onlineUser == null) return;
+
+        List<RewardSubInstance> claimableRewards = onlineUser.getRewardsToBeClaimed();
+        if (claimableRewards.isEmpty()) {
+            loadRewards(); applyFilters(); initializeItems();
+            return;
+        }
 
         int claimedCount = 0;
         for (RewardSubInstance subInstance : claimableRewards) {

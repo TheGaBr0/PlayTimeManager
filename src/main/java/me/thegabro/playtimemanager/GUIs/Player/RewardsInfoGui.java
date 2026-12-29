@@ -346,6 +346,10 @@ public class RewardsInfoGui extends BaseCustomGUI {
         protectedSlots.clear();
         inv.clear();
 
+        // The list may have become shorter, e.g. after claiming the only reward of the last page
+        int lastPage = Math.max(0, (filteredDisplayItems.size() - 1) / REWARDS_PER_PAGE);
+        currentPage = Math.min(currentPage, lastPage);
+
         updateDynamicPlaceholders();
 
         if (config.getOrDefaultBoolean("rewards-gui.gui.border.enabled", true)) {

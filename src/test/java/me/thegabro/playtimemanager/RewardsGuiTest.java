@@ -35,6 +35,7 @@ class RewardsGuiTest extends PluginTestBase {
     private static final List<String> EXECUTED = new CopyOnWriteArrayList<>();
     private static final int CLAIM_ALL_SLOT = 46;
     private static final int FILTER_LOCKED_SLOT = 5;
+    private static final int NEXT_PAGE_SLOT = 50;
     private int nextRewardId = 500;
 
     @BeforeAll
@@ -352,5 +353,22 @@ class RewardsGuiTest extends PluginTestBase {
         player.simulateInventoryClick(slot);
         settle();
         assertEquals(1, given("midreload"), "it can be claimed once the reload is over");
+    }
+
+    @Test
+    void claimingTheOnlyRewardOfTheLastPageGoesBackToThePreviousOne() throws Exception {
+        for (int i = 0; i < 29; i++) reward(1, "page"); // one more than a page holds
+        reward(50, "far");
+        PlayerMock player = joinWithoutAutoClaim("Pager");
+        assertEquals(28, slotsOfType(openRewardsGui(player), "CLAIMABLE").size(), "setup: a full first page");
+
+        player.simulateInventoryClick(NEXT_PAGE_SLOT);
+        List<Integer> lastPage = slotsOfType(player.getOpenInventory().getTopInventory(), "CLAIMABLE");
+        assertEquals(1, lastPage.size(), "setup: one reward on the second page");
+        player.simulateInventoryClick(lastPage.get(0));
+        settle();
+
+        assertEquals(1, given("page"));
+        assertEquals(28, slotsOfType(player.getOpenInventory().getTopInventory(), "CLAIMABLE").size());
     }
 }

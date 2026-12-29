@@ -4,6 +4,7 @@ import me.thegabro.playtimemanager.Database.DatabaseHandler;
 import me.thegabro.playtimemanager.JoinStreaks.ManagingClasses.JoinStreaksManager;
 import me.thegabro.playtimemanager.JoinStreaks.ManagingClasses.RewardRegistry;
 import me.thegabro.playtimemanager.JoinStreaks.Models.JoinStreakReward;
+import me.thegabro.playtimemanager.Users.OnlineUsersManager;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.command.Command;
@@ -283,5 +284,30 @@ class RewardsGuiTest extends PluginTestBase {
         assertEquals(1, given("kept"), "the other rewards are still claimed");
         assertEquals(1, streaks.getRewardsToBeClaimed(player.getUniqueId().toString()).size(),
                 "the missing one is not lost: it can be claimed if its file comes back");
+    }
+
+    @Test
+    void anOldRewardCanBeClaimedAfterItsRequiredJoinsChanged() throws Exception {
+        JoinStreakReward old = reward(1, "changed");
+        reward(50, "far");
+        PlayerMock player = joinWithoutAutoClaim("Patient");
+        OnlineUsersManager.getInstance().getOnlineUser("Patient").migrateUnclaimedRewardsAsync(null); // it now waits from a past cycle
+        settle();
+
+        // The same reward, now for another join count (its file would otherwise win over the new value)
+        assertTrue(new java.io.File(plugin.getDataFolder(), "Rewards/" + old.getId() + ".yml").delete());
+        RewardRegistry.getInstance().clearRewards();
+        JoinStreakReward changed = new JoinStreakReward(old.getId(), 30);
+        changed.addCommand("rewardprobe changed PLAYER_NAME");
+        RewardRegistry.getInstance().addReward(changed);
+
+        List<Integer> claimable = slotsOfType(openRewardsGui(player), "CLAIMABLE");
+        assertEquals(1, claimable.size(), "setup: still offered");
+        player.simulateInventoryClick(claimable.get(0));
+        settle();
+
+        assertEquals(1, given("changed"));
+        assertTrue(DatabaseHandler.getInstance().getStreakDAO()
+                .getRewardsToBeClaimed(player.getUniqueId().toString()).isEmpty());
     }
 }

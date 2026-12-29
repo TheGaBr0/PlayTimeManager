@@ -582,9 +582,9 @@ public class RewardsInfoGui extends BaseCustomGUI {
             if (!(subject instanceof OnlineUser onlineUser)) return;
 
             // The item only names a reward: grant it only if it is really waiting for this player
-            boolean waiting = onlineUser.getRewardsToBeClaimed().stream().anyMatch(r ->
-                    r.mainInstanceID() == rewardId && r.requiredJoins() == specificJoinCount);
-            if (!waiting) {
+            RewardSubInstance waiting = onlineUser.getRewardsToBeClaimed().stream().filter(r ->
+                    r.mainInstanceID() == rewardId && r.requiredJoins() == specificJoinCount).findFirst().orElse(null);
+            if (waiting == null) {
                 plugin.getLogger().warning("Player " + sender.getName() + " tried to claim reward " + instance
                         + " that is not waiting to be claimed");
                 sender.sendMessage(Utils.parseColors(Utils.withPrefix(config.getString("rewards-gui.messages.not-available"))));
@@ -594,8 +594,8 @@ public class RewardsInfoGui extends BaseCustomGUI {
             }
 
             try {
-                rewardExecutor.processCompletedReward(onlineUser,
-                        rewardRegistry.getSubInstance(rewardId, specificJoinCount));
+                // Not the registry's instance: an old reward may wait for a join count that was changed since
+                rewardExecutor.processCompletedReward(onlineUser, waiting);
                 loadRewards(); applyFilters(); initializeItems();
                 sender.updateInventory();
             } catch (Exception e) {

@@ -95,6 +95,7 @@ permissions:
       playtime.goal: true
       playtime.reload: true
       playtime.backup: true
+      playtime.updatenotification: true
       playtime.joinstreak: true
       playtime.joinstreak.claim: true
       playtime.joinstreak.claim.automatic: true
@@ -131,6 +132,9 @@ permissions:
     default: false
   playtime.backup:
     default: false
+  playtime.updatenotification:
+    default: false
+    description: Receive a message on join when a plugin update is available
   playtime.joinstreak:
     default: false
   playtime.joinstreak.claim:

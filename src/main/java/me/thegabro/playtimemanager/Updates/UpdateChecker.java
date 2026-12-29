@@ -25,6 +25,8 @@ import java.util.concurrent.TimeUnit;
 
 public class UpdateChecker implements Listener {
 
+    private static final String NOTIFICATION_PERMISSION = "playtime.updatenotification";
+
     private final Plugin plugin;
     private final String modrinthProjectId;
     private final String githubOwner;
@@ -228,14 +230,14 @@ public class UpdateChecker implements Listener {
     }
 
     /**
-     * Handles player join events to notify OPs about updates
+     * Handles player join events to notify players with the notification permission about updates
      */
     @EventHandler
     public void onPlayerJoin(PlayerJoinEvent event) {
         Player player = event.getPlayer();
 
-        // Only notify OPs
-        if (!player.isOp()) {
+        // OPs have this permission by default (through playtime.*)
+        if (!player.hasPermission(NOTIFICATION_PERMISSION)) {
             return;
         }
 

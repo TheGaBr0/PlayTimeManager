@@ -233,7 +233,7 @@ public class AllJoinStreakRewardsGui implements InventoryHolder, Listener {
         } else {
             inv.setItem(22, createGuiItem(
                     Material.BARRIER,
-                    Utils.parseColors("&l&cNo join streak rewards have been created!")
+                    Utils.parseColors("&c&lNo join streak rewards have been created!")
             ));
         }
     }

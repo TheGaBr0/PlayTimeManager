@@ -120,7 +120,7 @@ public class AllGoalsGui implements InventoryHolder, Listener {
             // Display message if no goals exist
             inv.setItem(22, createGuiItem(
                     Material.BARRIER,
-                    Utils.parseColors("§l§cNo goals have been created!")
+                    Utils.parseColors("§c§lNo goals have been created!")
             ));
         }
     }

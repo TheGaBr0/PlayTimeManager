@@ -112,7 +112,7 @@ rewards-gui:
 
   no-rewards:
     material: "BARRIER"
-    name: "&l&cNo rewards to display!"
+    name: "&c&lNo rewards to display!"
     lore:
       - "&7Try changing your filters"
 
@@ -218,7 +218,7 @@ player-stats-gui:
         name: " "
 
     staff:
-      title: "&c&l&6%PLAYER_NAME%'s stats"
+      title: "&6&l%PLAYER_NAME%'s stats"
       size: 54
       border:
         enabled: true

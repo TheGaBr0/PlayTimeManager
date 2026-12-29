@@ -18,8 +18,10 @@ import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -76,16 +78,29 @@ public class Utils {
 
     /**
      * Rewrites legacy &- and §-codes as their equivalent MiniMessage tags, leaving everything
-     * else (including any existing MiniMessage tags) untouched.
+     * else (including any existing MiniMessage tags) untouched. As in vanilla, a color code ends the
+     * styles (bold, italic...) set by the legacy codes before it; styles set by MiniMessage tags stay.
      */
     private static String legacyToMiniMessageTags(String input) {
         Matcher matcher = LEGACY_CODE_PATTERN.matcher(input);
         StringBuilder result = new StringBuilder();
+        Set<String> openStyles = new LinkedHashSet<>(); // styles set by legacy codes and still active
 
         while (matcher.find()) {
             String code = matcher.group(1);
-            String tag = code.startsWith("#") ? code : LEGACY_CODE_TAGS.get(Character.toLowerCase(code.charAt(0)));
-            matcher.appendReplacement(result, tag == null ? Matcher.quoteReplacement(matcher.group()) : "<" + tag + ">");
+            char type = Character.toLowerCase(code.charAt(0));
+            String tag = type == '#' ? code : LEGACY_CODE_TAGS.get(type);
+
+            StringBuilder replacement = new StringBuilder();
+            if (type >= 'k' && type <= 'o') {
+                openStyles.add(tag);
+            } else {
+                // Negated rather than closed: a closing tag would also close the MiniMessage tags opened since
+                if (type != 'r') openStyles.forEach(style -> replacement.append("<!").append(style).append('>'));
+                openStyles.clear();
+            }
+            replacement.append('<').append(tag).append('>');
+            matcher.appendReplacement(result, replacement.toString());
         }
         matcher.appendTail(result);
 

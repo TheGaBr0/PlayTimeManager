@@ -258,7 +258,7 @@ public class UpdateChecker implements Listener {
 
                 // "[PlayTimeManager]" gradient FFAA00 -> FFFF55 with glow effect
                 player.sendMessage(Utils.parseColors(
-                        "&#FF9100&l[&#FF9E0AP&#FFAC15l&#FFBA1Fa&#FFC82Ay&#FFD535T&#FFE33Fi&#FFF14Am&#FFFF55e&#FFF14AM&#FFE33Fa&#FFD535n&#FFC82Aa&#FFBA1Fg&#FFAC15e&#FF9E0Ar&#FF9100]"
+                        "<bold>&#FF9100[&#FF9E0AP&#FFAC15l&#FFBA1Fa&#FFC82Ay&#FFD535T&#FFE33Fi&#FFF14Am&#FFFF55e&#FFF14AM&#FFE33Fa&#FFD535n&#FFC82Aa&#FFBA1Fg&#FFAC15e&#FF9E0Ar&#FF9100]"
                 ));
 
                 player.sendMessage(Utils.parseColors(""));

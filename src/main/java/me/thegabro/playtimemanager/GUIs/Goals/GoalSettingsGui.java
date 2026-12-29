@@ -411,7 +411,7 @@ public class GoalSettingsGui implements InventoryHolder, Listener {
         Component preText = Utils.parseColors("&7You can ");
 
 
-        Component clickableText = Utils.parseColors("&l&6[click here]")
+        Component clickableText = Utils.parseColors("&6&l[click here]")
                 .clickEvent(ClickEvent.suggestCommand(goal.getGoalMessage().replace("§","&")))
                 .hoverEvent(HoverEvent.showText(Component.text("Click to autocomplete the current message")));
 

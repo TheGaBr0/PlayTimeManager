@@ -110,7 +110,7 @@ public class RewardExecutor {
         Map<String, String> replacements = new HashMap<>();
         replacements.put("PLAYER_NAME", player.getName());
 
-        return replacePlaceholders(command, replacements).replaceFirst("/", "");
+        return replacePlaceholders(command, replacements).replaceFirst("^/", "");
     }
 
     private void playRewardSound(Player player, JoinStreakReward reward) {

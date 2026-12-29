@@ -371,4 +371,19 @@ class RewardsGuiTest extends PluginTestBase {
         assertEquals(1, given("page"));
         assertEquals(28, slotsOfType(player.getOpenInventory().getTopInventory(), "CLAIMABLE").size());
     }
+
+    @Test
+    void onlyTheLeadingSlashOfARewardCommandIsRemoved() throws Exception {
+        JoinStreakReward reward = reward(1, "slash");
+        reward.addCommand("rewardprobe link https://example.com");
+        reward.addCommand("/rewardprobe lead https://example.com");
+        reward(50, "far");
+        PlayerMock player = joinWithoutAutoClaim("Slasher");
+        openRewardsGui(player);
+        player.simulateInventoryClick(CLAIM_ALL_SLOT);
+        settle();
+
+        assertTrue(EXECUTED.contains("link https://example.com"), EXECUTED.toString());
+        assertTrue(EXECUTED.contains("lead https://example.com"), EXECUTED.toString());
+    }
 }

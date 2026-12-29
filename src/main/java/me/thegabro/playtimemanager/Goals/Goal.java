@@ -706,7 +706,7 @@ public class Goal {
 
     private String formatCommand(String command, Player player) {
         goalMessageReplacements.put("PLAYER_NAME", player.getName());
-        return replacePlaceholders(command).replaceFirst("/", "");
+        return replacePlaceholders(command).replaceFirst("^/", "");
     }
 
     private void playGoalSound(Player player) {
